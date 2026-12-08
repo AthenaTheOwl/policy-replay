@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .loader import load_history, load_rule
-from .report import render_report, write_result
+from .report import EXAMPLE_LABEL, EXAMPLE_RULE_ID, render_report, write_result
 from .sim import replay
 from .validation import load_result, validate_result, validate_result_data
 
@@ -116,6 +116,7 @@ def render_show(result: dict, rule_id: str) -> list[str]:
     out = [
         f"policy-replay - counterfactual outcome screen ({rule_id})",
         f"replay {result['replay_id']}  |  history {result['history_snapshot_ref']}  |  seed {result['seed']}",
+        EXAMPLE_LABEL if rule_id == EXAMPLE_RULE_ID else "Modeled rule scenario",
         "ranked by relative shift under the modeled rule (baseline -> counterfactual)",
         "",
     ]
@@ -132,7 +133,8 @@ def render_show(result: dict, rule_id: str) -> list[str]:
     per_auction = result.get("per_auction") or []
     if result["history_snapshot_ref"] == OBSERVED_HISTORY:
         out.append("Observed PJM base auctions: cleared UCAP and RPM reserve margin (excludes FRR).")
-        out.append("The reserve-margin stress is illustrative. The response does not enforce the auction price caps.")
+        out.append(f"The selected reserve-margin stress is {delta['reserve_margin_delta_pct']:+g} percentage points. "
+                   "The response does not enforce the auction price caps.")
         out.append("PJM, Table 2: https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8")
     if per_auction:
         out.append("")
@@ -165,7 +167,7 @@ def render_show(result: dict, rule_id: str) -> list[str]:
     pct = (top[3] / top[1] * 100) if top[1] else 0.0
     out.append("")
     out.append(
-        f"headline: under the {delta['reserve_margin_delta_pct']:+.1f}-pt reserve-margin change, "
+        f"headline: under the {delta['reserve_margin_delta_pct']:+g}-pt reserve-margin change, "
         f"{top[0].split(' (')[0]} moves {direction} {abs(pct):.1f}% "
         f"({top[1]:,.2f} -> {top[2]:,.2f}). "
         + (

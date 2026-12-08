@@ -6,6 +6,10 @@ from pathlib import Path
 from .models import ReplayResult, RuleSpec
 
 
+EXAMPLE_RULE_ID = "pjm-dec2025-capacity-reform"
+EXAMPLE_LABEL = "Illustrative PJM reserve-margin scenario"
+
+
 def write_result(path: Path, result: ReplayResult) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -15,10 +19,14 @@ def render_report(path: Path, rule: RuleSpec, result: ReplayResult) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     delta = result.outcome_delta_summary
     model = result.model
+    rule_label = rule.name
+    if rule.rule_id == EXAMPLE_RULE_ID and rule.name == "PJM December 2025 capacity-market reserve margin change":
+        # The original fixture name is part of the persisted replay identity.
+        rule_label = EXAMPLE_LABEL
     lines = [
         f"# PolicyReplay result - {rule.rule_id}",
         "",
-        f"Rule: {rule.name}",
+        f"Scenario: {rule_label}",
         f"Markets: {', '.join(rule.affected_markets)}",
         "",
         "## outcome delta",
@@ -60,7 +68,10 @@ def render_report(path: Path, rule: RuleSpec, result: ReplayResult) -> None:
     ]
     if result.history_snapshot_ref == "data/history/pjm_bra_2025_26_to_2028_29.csv":
         lines.extend([
-            "PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. The RPM margin excludes Fixed Resource Requirement regions. The +1.5-point change is an illustrative stress. The price response can exceed the actual auction cap.",
+            "PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. "
+            "The RPM margin excludes Fixed Resource Requirement regions. "
+            f"This scenario applies a {delta['reserve_margin_delta_pct']:+g}-point stress. "
+            "Its modeled price can exceed the actual auction cap.",
             "[PJM, July 14, 2026, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)",
             "",
         ])

@@ -4,6 +4,10 @@ PJM cleared $325/MW-day for 2028/29. Its auction secured 138,317.8 MW of unforce
 
 The observed input covers four consecutive delivery years, 2025/26 through 2028/29. Two auctions ran in 2025, so each row retains both auction year and delivery year. Use the **RPM** margin with the cleared auction capacity. The 14.7% total reserve margin for 2028/29 also includes regions on the Fixed Resource Requirement alternative. The original 2018–23 example stays available as an illustrative fixture.
 
+**As of December 8, 2026**, the next annual auction, for delivery in 2029/30, had yet to clear. PJM separately proposed starting a one-time backstop procurement on March 1, 2027 for the **2028/29** shortfall. July's auction left roughly 6,800 MW to cover. PJM would recalculate the target using updated large-load information and qualifying bilateral contracts. The replay contains the July auction result. [Annual auction schedule and FERC notice](https://public-inspection.federalregister.gov/2026-24850.pdf) · [PJM's October 29 amended backstop proposal](https://insidelines.pjm.com/pjm-files-amended-reliability-backstop-proposal/)
+
+The bundled rule uses the historical fixture ID `pjm-dec2025-capacity-reform`. Its proposal date, target date and +1.5-point override are illustrative inputs. The auction reports supply the observations.
+
 ```bash
 python -m policy_replay show --result reports/pjm-observed-bra/replay_result.json
 python -m policy_replay simulate --history data/history/pjm_bra_2025_26_to_2028_29.csv --out reports/pjm-observed-bra
@@ -37,7 +41,8 @@ python -m policy_replay show --result reports/pjm-dec2025-replay/replay_result.j
 ```
 policy-replay - counterfactual outcome screen (pjm-dec2025-capacity-reform)
 replay pr-cd06c017a330  |  history data/history/pjm_rpm_2018_2023.csv  |  seed 20260620
-ranked by relative shift under the proposed rule (baseline -> counterfactual)
+Illustrative PJM reserve-margin scenario
+ranked by relative shift under the modeled rule (baseline -> counterfactual)
 
 metric                               baseline   counterfactual        delta     shift
 -------------------------------------------------------------------------------------

@@ -126,3 +126,27 @@ def test_committed_report_states_the_model_plainly() -> None:
     assert "fixed-elasticity screen" in text
     assert "## per auction" in text
     assert "| 2023 | RTO | 13.9 | 28.92 | 30.44 |" in text
+
+
+def test_observed_history_reports_selected_rule_and_fractional_stress(tmp_path, capsys):
+    import json
+    from src.policy_replay.cli import main
+
+    custom = json.loads(RULE.read_text(encoding="utf-8"))
+    custom.update(rule_id="lower-margin", name="Lower margin sensitivity")
+    custom["parameter_overrides"]["reserve_margin_delta_pct"] = -0.25
+    rule_path = tmp_path / "lower-margin.json"
+    rule_path.write_text(json.dumps(custom), encoding="utf-8")
+    observed = ROOT / "data/history/pjm_bra_2025_26_to_2028_29.csv"
+
+    assert main(["simulate", "--rule", str(rule_path), "--history", str(observed),
+                 "--out", str(tmp_path)]) == 0
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "Scenario: Lower margin sensitivity" in report
+    assert "-0.25-point stress" in report
+    assert "+1.5-point" not in report
+
+    assert main(["show", "--result", str(tmp_path / "replay_result.json")]) == 0
+    shown = capsys.readouterr().out
+    assert "selected reserve-margin stress is -0.25 percentage points" in shown
+    assert "-0.25-pt reserve-margin change" in shown

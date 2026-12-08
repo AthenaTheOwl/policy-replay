@@ -1,6 +1,6 @@
 # PolicyReplay result - pjm-dec2025-capacity-reform
 
-Rule: PJM December 2025 capacity-market reserve margin change
+Scenario: Illustrative PJM reserve-margin scenario
 Markets: pjm.rpm
 
 ## outcome delta
@@ -36,4 +36,4 @@ The history sets each auction's baseline level, so the rows below and the dollar
 
 ## methodology
 
-The v0.1 screen applies the rule's reserve-margin delta through fixed elasticities to each auction in the checked-in PJM RPM fixture. It does not estimate a response from the history, clear a market, or run trials. It is a deterministic counterfactual screen, not a forecast.
+The v0.1 screen applies the rule's reserve-margin delta through fixed elasticities to each auction in the selected history. It does not estimate a response from the history, clear a market, or run trials. It is a deterministic counterfactual screen, not a forecast.

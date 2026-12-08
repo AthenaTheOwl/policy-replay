@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 import streamlit as st
+from src.policy_replay.report import EXAMPLE_LABEL, EXAMPLE_RULE_ID
 
 REPO = Path(__file__).resolve().parent
 REPORTS = REPO / "reports"
@@ -31,7 +32,7 @@ def load_result() -> tuple[dict | None, str]:
 st.set_page_config(page_title="policy-replay — counterfactual outcome screen", layout="wide")
 st.title("policy-replay")
 st.caption(
-    "apply a proposed power-market rule change to historical PJM RPM auction outcomes "
+    "apply a reserve-margin scenario to historical PJM RPM auction outcomes "
     "through fixed, assumed elasticities — baseline versus counterfactual. the "
     "percentage shift is reserve-margin delta x elasticity on any history; the "
     "history sets the levels."
@@ -47,12 +48,13 @@ counter = result["counterfactual_outcomes"]
 delta = result["outcome_delta_summary"]
 margin = delta["reserve_margin_delta_pct"]
 
-st.subheader(f"{result['rule_id']} — {report_name}")
+st.subheader(EXAMPLE_LABEL if result["rule_id"] == EXAMPLE_RULE_ID else result["rule_id"])
 if result["history_snapshot_ref"].endswith("pjm_bra_2025_26_to_2028_29.csv"):
-    st.markdown("PJM reports cleared unforced capacity (UCAP) and the RPM reserve margin excluding fixed-resource regions. The illustrative stress does not enforce the auction price caps. [PJM Table 2, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)")
+    st.markdown(f"PJM reports cleared unforced capacity (UCAP) and the RPM reserve margin excluding fixed-resource regions. The selected {margin:+g}-point stress can produce prices above the auction cap. [PJM Table 2, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)")
     st.dataframe([{"delivery starts": r["delivery_start_year"], "auction year": r["auction_year"], "clearing price ($/MW-day)": r["baseline_price_usd_mw_day"], "cleared UCAP (MW)": r["baseline_cleared_mw"], "RPM margin (%)": r["reserve_margin_pct"]} for r in result["per_auction"]], hide_index=True)
 st.write(
-    f"replay `{result['replay_id']}` · history `{result['history_snapshot_ref']}` · seed `{result['seed']}`"
+    f"rule `{result['rule_id']}` · report `{report_name}` · replay `{result['replay_id']}` "
+    f"· history `{result['history_snapshot_ref']}` · seed `{result['seed']}`"
 )
 
 c1, c2, c3 = st.columns(3)
@@ -68,7 +70,7 @@ c2.metric(
 )
 c3.metric(
     "reserve-margin override",
-    f"{margin:+.1f} pts",
+    f"{margin:+g} pts",
     help="the rule parameter the screen applies to the historical record",
 )
 
@@ -102,7 +104,7 @@ st.dataframe(ranked, use_container_width=True, hide_index=True)
 top = ranked[0]
 direction = "up" if top["delta"] > 0 else "down"
 st.info(
-    f"**headline:** under the {margin:+.1f}-pt reserve-margin change, "
+    f"**headline:** under the {margin:+g}-pt reserve-margin change, "
     f"{top['metric'].split(' (')[0]} moves {direction} {abs(top['shift %']):.1f}% "
     f"({top['baseline']:,.2f} -> {top['counterfactual']:,.2f}). "
     f"the shift is the assumed elasticity times the margin change, the same on any history. "

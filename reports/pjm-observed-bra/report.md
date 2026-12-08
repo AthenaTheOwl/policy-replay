@@ -1,6 +1,6 @@
 # PolicyReplay result - pjm-dec2025-capacity-reform
 
-Rule: PJM December 2025 capacity-market reserve margin change
+Scenario: Illustrative PJM reserve-margin scenario
 Markets: pjm.rpm
 
 ## outcome delta
@@ -29,7 +29,7 @@ The history sets each auction's baseline level, so the rows below and the dollar
 
 ## references
 
-PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. The RPM margin excludes Fixed Resource Requirement regions. The +1.5-point change is an illustrative stress. The price response can exceed the actual auction cap.
+PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. The RPM margin excludes Fixed Resource Requirement regions. This scenario applies a +1.5-point stress. Its modeled price can exceed the actual auction cap.
 [PJM, July 14, 2026, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)
 
 - https://www.pjm.com/committees-and-groups/committees/mic
