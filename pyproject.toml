@@ -20,6 +20,12 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/policy_replay"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/replay_result.schema.json" = "policy_replay/_schemas/replay_result.schema.json"
+"rules/pjm-dec2025-capacity-reform.json" = "policy_replay/_example/rules/pjm-dec2025-capacity-reform.json"
+"data/history/pjm_rpm_2018_2023.csv" = "policy_replay/_example/data/history/pjm_rpm_2018_2023.csv"
+"reports/pjm-dec2025-replay/replay_result.json" = "policy_replay/_example/reports/pjm-dec2025-replay/replay_result.json"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "src"]

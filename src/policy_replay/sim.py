@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import asdict
 
 from .models import AuctionRow, ReplayResult, RuleSpec
 from .translator import translate
@@ -65,10 +66,11 @@ def replay(rule: RuleSpec, history: list[AuctionRow], history_ref: str, seed: in
     counter_prices = [row["counterfactual_price_usd_mw_day"] for row in per_auction]
     counter_mw = [row["counterfactual_cleared_mw"] for row in per_auction]
     payload = {
-        "rule": rule.rule_id,
-        "history_ref": history_ref,
+        "rule": asdict(rule),
+        "auctions": [asdict(row) for row in history],
+        "model": "fixed_elasticity",
+        "parameters": params,
         "seed": seed,
-        "margin_delta": margin_delta,
     }
     replay_id = "pr-" + hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
     return ReplayResult(

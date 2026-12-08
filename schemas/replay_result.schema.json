@@ -5,15 +5,33 @@
   "type": "object",
   "required": ["replay_id", "rule_id", "history_snapshot_ref", "trial_count", "seed", "baseline_outcomes", "counterfactual_outcomes", "outcome_delta_summary", "model", "per_auction"],
   "additionalProperties": false,
+  "$defs": {
+    "outcomes": {
+      "type": "object",
+      "required": ["mean_price_usd_mw_day", "mean_cleared_mw"],
+      "properties": {
+        "mean_price_usd_mw_day": {"type": "number"},
+        "mean_cleared_mw": {"type": "number"}
+      }
+    }
+  },
   "properties": {
     "replay_id": {"type": "string"},
     "rule_id": {"type": "string"},
     "history_snapshot_ref": {"type": "string"},
     "trial_count": {"type": "integer", "minimum": 1},
     "seed": {"type": "integer", "minimum": 0},
-    "baseline_outcomes": {"type": "object"},
-    "counterfactual_outcomes": {"type": "object"},
-    "outcome_delta_summary": {"type": "object"},
+    "baseline_outcomes": {"$ref": "#/$defs/outcomes"},
+    "counterfactual_outcomes": {"$ref": "#/$defs/outcomes"},
+    "outcome_delta_summary": {
+      "type": "object",
+      "required": ["mean_price_delta_usd_mw_day", "mean_cleared_mw_delta", "reserve_margin_delta_pct"],
+      "properties": {
+        "mean_price_delta_usd_mw_day": {"type": "number"},
+        "mean_cleared_mw_delta": {"type": "number"},
+        "reserve_margin_delta_pct": {"type": "number"}
+      }
+    },
     "model": {
       "type": "object",
       "required": ["kind", "price_elasticity_per_margin_point", "cleared_mw_elasticity_per_margin_point", "elasticity_source", "price_shift_pct", "cleared_mw_shift_pct", "history_rows"],

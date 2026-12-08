@@ -7,31 +7,81 @@ from pathlib import Path
 from .loader import load_history, load_rule
 from .report import render_report, write_result
 from .sim import replay
-from .validation import validate_result
+from .validation import load_result, validate_result, validate_result_data
 
 ROOT = Path(__file__).resolve().parents[2]
+EXAMPLE = Path(__file__).resolve().parent / "_example"
+
+
+def sample_path(relative: str) -> Path:
+    source = ROOT / relative
+    return source if source.is_file() else EXAMPLE / relative
 
 
 def simulate(rule_path: Path, history_path: Path, out_dir: Path, seed: int) -> dict[str, Path]:
     rule = load_rule(rule_path)
     history = load_history(history_path)
-    result = replay(rule, history, history_path.relative_to(ROOT).as_posix(), seed)
+    history_path = history_path.resolve()
+    history_ref = history_path.name
+    if history_path.is_relative_to(EXAMPLE):
+        history_ref = history_path.relative_to(EXAMPLE).as_posix()
+    elif history_path.is_relative_to(ROOT):
+        history_ref = history_path.relative_to(ROOT).as_posix()
+    result = replay(rule, history, history_ref, seed)
+    validate_result_data(result.to_dict())
     result_path = out_dir / "replay_result.json"
     report_path = out_dir / "report.md"
-    write_result(result_path, result)
     render_report(report_path, rule, result)
-    validate_result(result_path)
+    write_result(result_path, result)
     return {"result_path": result_path, "report_path": report_path}
 
 
 def validate_all() -> None:
-    for path in (ROOT / "reports").glob("*/replay_result.json"):
+    results = set((Path.cwd() / "reports").glob("*/replay_result.json"))
+    results.update((ROOT / "reports").glob("*/replay_result.json"))
+    if not results:
+        results.add(sample_path("reports/pjm-dec2025-replay/replay_result.json"))
+    for path in sorted(results):
         validate_result(path)
 
 
 def latest_result() -> Path | None:
-    results = sorted((ROOT / "reports").glob("*/replay_result.json"))
-    return results[-1] if results else None
+    for directory in (Path.cwd() / "reports", ROOT / "reports"):
+        results = list(directory.glob("*/replay_result.json"))
+        if results:
+            return max(results, key=lambda p: (p.stat().st_mtime_ns, p.as_posix()))
+    bundled = EXAMPLE / "reports/pjm-dec2025-replay/replay_result.json"
+    return bundled if bundled.is_file() else None
+
+
+def compare_auctions(before: dict, after: dict) -> list[str]:
+    """Match the modeled outcomes against the same observations, regardless of row order."""
+    def index(result: dict) -> dict:
+        indexed = {}
+        for row in result.get("per_auction", []):
+            key = (row["auction_year"], row["lda"])
+            if key in indexed:
+                raise ValueError(f"duplicate auction: {key[0]} {key[1]}")
+            indexed[key] = row
+        if not indexed:
+            raise ValueError("both results need per-auction observations")
+        return indexed
+
+    left, right = index(before), index(after)
+    if left.keys() != right.keys():
+        raise ValueError("auction years and LDAs differ between the two histories")
+    baseline = ("baseline_price_usd_mw_day", "baseline_cleared_mw", "reserve_margin_pct")
+    lines = [f"{before['replay_id']} -> {after['replay_id']}",
+             "Change in modeled outcomes (second result minus first)",
+             "Year   LDA          Price (USD/MW-day)     Cleared MW"]
+    for key in sorted(left):
+        a, b = left[key], right[key]
+        if any(a[field] != b[field] for field in baseline):
+            raise ValueError(f"baseline observations differ for {key[0]} {key[1]}")
+        price = b["counterfactual_price_usd_mw_day"] - a["counterfactual_price_usd_mw_day"]
+        capacity = b["counterfactual_cleared_mw"] - a["counterfactual_cleared_mw"]
+        lines.append(f"{key[0]:<6} {key[1]:<12} {price:>+16,.3f} {capacity:>+14,.3f}")
+    return lines
 
 
 def render_show(result: dict, rule_id: str) -> list[str]:
@@ -99,11 +149,11 @@ def render_show(result: dict, rule_id: str) -> list[str]:
         )
 
     top = rows[0]
-    direction = "up" if top[3] > 0 else "down"
+    direction = "up" if top[3] > 0 else "down" if top[3] < 0 else "by"
     pct = (top[3] / top[1] * 100) if top[1] else 0.0
     out.append("")
     out.append(
-        f"headline: under the +{delta['reserve_margin_delta_pct']:.1f}-pt reserve-margin change, "
+        f"headline: under the {delta['reserve_margin_delta_pct']:+.1f}-pt reserve-margin change, "
         f"{top[0].split(' (')[0]} moves {direction} {abs(pct):.1f}% "
         f"({top[1]:,.2f} -> {top[2]:,.2f}). "
         + (
@@ -117,38 +167,52 @@ def render_show(result: dict, rule_id: str) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="policy-replay")
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="command")
+    parser.set_defaults(command="show", result=None)
     sim = sub.add_parser("simulate")
-    sim.add_argument("--rule", default="rules/pjm-dec2025-capacity-reform.json")
-    sim.add_argument("--history", default="data/history/pjm_rpm_2018_2023.csv")
-    sim.add_argument("--out", default="reports/pjm-dec2025-replay")
+    sim.add_argument("--rule", type=Path, default=sample_path("rules/pjm-dec2025-capacity-reform.json"))
+    sim.add_argument("--history", type=Path, default=sample_path("data/history/pjm_rpm_2018_2023.csv"))
+    sim.add_argument("--out", type=Path, default=Path("reports/pjm-dec2025-replay"))
     sim.add_argument("--seed", type=int, default=20260620)
-    sub.add_parser("validate")
+    validate = sub.add_parser("validate")
+    validate.add_argument("result", type=Path, nargs="?", help="validate a saved replay result")
+    cmp = sub.add_parser("compare", help="compare two rule scenarios over the same auctions")
+    cmp.add_argument("before", type=Path)
+    cmp.add_argument("after", type=Path)
     show = sub.add_parser("show", help="print a readable ranked view of the committed replay result")
     show.add_argument("--result", default=None, help="path to a replay_result.json (default: latest under reports/)")
     args = parser.parse_args(argv)
+    if args.command == "compare":
+        try:
+            results = [load_result(p) for p in (args.before, args.after)]
+            print("\n".join(compare_auctions(*results)))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            parser.exit(1, f"compare: {exc}\n")
+        return 0
     if args.command == "simulate":
         try:
-            paths = simulate(ROOT / args.rule, ROOT / args.history, ROOT / args.out, args.seed)
-        except (OSError, json.JSONDecodeError, KeyError, ValueError) as exc:
-            # a bad --rule/--history path or malformed content should exit clean, not dump a traceback.
-            # KeyError surfaces as a missing CSV column / rule field; name what we were reading.
-            raise SystemExit(
-                f"simulate failed reading rule {args.rule!r} / history {args.history!r}: {exc}. "
-                "history must be a CSV with columns "
-                "auction_year, lda, clearing_price_usd_mw_day, cleared_mw, reserve_margin_pct; "
-                "rule must be JSON with at least two references."
-            ) from exc
-        print(json.dumps({key: value.relative_to(ROOT).as_posix() for key, value in paths.items()}, sort_keys=True))
+            paths = simulate(args.rule, args.history, args.out, args.seed)
+        except (OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
+            parser.exit(1, f"simulate (rule {args.rule}, history {args.history}): {exc}\n")
+        print(json.dumps({key: value.as_posix() for key, value in paths.items()}, sort_keys=True))
         return 0
     if args.command == "show":
         path = Path(args.result) if args.result else latest_result()
-        if path is None or not path.is_file():
-            raise SystemExit("no replay result found under reports/*/replay_result.json — run `simulate` first")
-        result = json.loads(path.read_text(encoding="utf-8"))
-        print("\n".join(render_show(result, result.get("rule_id", "?"))))
+        if path is None:
+            parser.exit(1, "no replay result found under reports/*/replay_result.json — run `simulate` first\n")
+        try:
+            result = load_result(path)
+            print("\n".join(render_show(result, result.get("rule_id", "?"))))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.exit(1, f"show: {path}: {exc}\n")
         return 0
-    validate_all()
+    try:
+        if args.result:
+            validate_result(args.result)
+        else:
+            validate_all()
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"validate: {exc}\n")
     print("valid: replays")
     return 0
 

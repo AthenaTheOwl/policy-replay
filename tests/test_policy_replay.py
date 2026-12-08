@@ -32,7 +32,7 @@ def test_replay_is_deterministic() -> None:
     assert one == two
 
 
-def test_cli_writes_result_and_report() -> None:
+def test_cli_writes_result_and_report(tmp_path: Path) -> None:
     result = subprocess.run(
         [
             sys.executable,
@@ -44,7 +44,7 @@ def test_cli_writes_result_and_report() -> None:
             "--history",
             "data/history/pjm_rpm_2018_2023.csv",
             "--out",
-            "reports/pjm-dec2025-replay",
+            str(tmp_path / "reports"),
         ],
         cwd=ROOT,
         text=True,
@@ -105,13 +105,8 @@ def test_load_rule_rejects_under_referenced_rule(tmp_path: Path) -> None:
 
 
 def test_validate_result_rejects_multi_trial(tmp_path: Path) -> None:
-    result = {
-        "trial_count": 2,
-        "seed": 1,
-        "baseline_outcomes": {"mean_price_usd_mw_day": 1.0},
-        "counterfactual_outcomes": {"mean_price_usd_mw_day": 1.0},
-        "outcome_delta_summary": {"mean_price_delta_usd_mw_day": 0.0},
-    }
+    result = replay(load_rule(RULE), load_history(HISTORY), HISTORY.name, 1).to_dict()
+    result["trial_count"] = 2
     path = tmp_path / "replay_result.json"
     path.write_text(json.dumps(result), encoding="utf-8")
     with pytest.raises(ValueError, match="trial_count=1"):

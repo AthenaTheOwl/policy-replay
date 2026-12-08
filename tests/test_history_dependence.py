@@ -10,6 +10,32 @@ from src.policy_replay.loader import load_history, load_rule
 from src.policy_replay.models import AuctionRow, RuleSpec
 from src.policy_replay.sim import replay
 
+
+def test_user_history_and_matched_scenarios(tmp_path, monkeypatch, capsys):
+    import json
+    from src.policy_replay.cli import main
+
+    monkeypatch.chdir(tmp_path)
+    history = tmp_path / "auctions.csv"
+    history.write_bytes(HISTORY.read_bytes())
+    assert main(["simulate", "--history", "auctions.csv", "--out", "before"]) == 0
+    proposal = json.loads(RULE.read_text(encoding="utf-8"))
+    proposal["parameter_overrides"]["price_elasticity_per_margin_point"] = 0
+    (tmp_path / "rule.json").write_text(json.dumps(proposal), encoding="utf-8")
+    assert main(["simulate", "--rule", "rule.json", "--history", "auctions.csv", "--out", "after"]) == 0
+    first, second = (tmp_path / n / "replay_result.json" for n in ("before", "after"))
+    a, b = (json.loads(p.read_text(encoding="utf-8")) for p in (first, second))
+    assert a["replay_id"] != b["replay_id"]
+    assert a["history_snapshot_ref"] == "auctions.csv"
+    assert main(["compare", str(first), str(second)]) == 0
+    assert "-7.350" in capsys.readouterr().out
+    b["per_auction"][0]["baseline_cleared_mw"] += 1
+    second.write_text(json.dumps(b), encoding="utf-8")
+    with pytest.raises(SystemExit) as err:
+        main(["compare", str(first), str(second)])
+    assert err.value.code == 1
+    assert "baseline observations differ" in capsys.readouterr().err
+
 ROOT = Path(__file__).resolve().parents[1]
 RULE = ROOT / "rules" / "pjm-dec2025-capacity-reform.json"
 HISTORY = ROOT / "data" / "history" / "pjm_rpm_2018_2023.csv"

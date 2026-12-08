@@ -29,7 +29,7 @@ python -m policy_replay show
 
 ```
 policy-replay - counterfactual outcome screen (pjm-dec2025-capacity-reform)
-replay pr-8fce0cd16b4f  |  history data/history/pjm_rpm_2018_2023.csv  |  seed 20260620
+replay pr-cd06c017a330  |  history data/history/pjm_rpm_2018_2023.csv  |  seed 20260620
 ranked by relative shift under the proposed rule (baseline -> counterfactual)
 
 metric                               baseline   counterfactual        delta     shift
@@ -59,6 +59,21 @@ Use the [assumption-change review](docs/assumption-change-review.md) when a fili
 rule translation or historical snapshot changes. It separates parameter and data
 effects, asks you to preserve earlier results (use a new `--out` directory), and
 defines falsification evidence before a counterfactual comparison is accepted.
+
+### Compare two rules on your own auctions
+
+Run both scenarios against the same CSV, then compare their modeled price and cleared
+capacity for each auction. The second result minus the first gives the change from
+switching rules. The comparison checks the year, LDA and baseline observations.
+
+```bash
+python -m policy_replay simulate --history auctions.csv --rule first.json --out before
+python -m policy_replay simulate --history auctions.csv --rule revised.json --out after
+python -m policy_replay compare before/replay_result.json after/replay_result.json
+```
+
+Paths may point outside the checkout. New replay IDs include the parsed auction rows,
+rule, effective model parameters and seed. Moving the same inputs preserves the ID.
 
 ## Live demo
 
