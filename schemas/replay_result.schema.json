@@ -55,6 +55,7 @@
         "additionalProperties": false,
         "properties": {
           "auction_year": {"type": "integer"},
+          "delivery_start_year": {"type": "integer"},
           "lda": {"type": "string"},
           "reserve_margin_pct": {"type": "number"},
           "baseline_price_usd_mw_day": {"type": "number"},

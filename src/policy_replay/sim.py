@@ -50,6 +50,7 @@ def replay(rule: RuleSpec, history: list[AuctionRow], history_ref: str, seed: in
         per_auction.append(
             {
                 "auction_year": row.auction_year,
+                **({"delivery_start_year": row.delivery_start_year} if row.delivery_start_year is not None else {}),
                 "lda": row.lda,
                 "reserve_margin_pct": row.reserve_margin_pct,
                 "baseline_price_usd_mw_day": row.clearing_price_usd_mw_day,
@@ -67,7 +68,7 @@ def replay(rule: RuleSpec, history: list[AuctionRow], history_ref: str, seed: in
     counter_mw = [row["counterfactual_cleared_mw"] for row in per_auction]
     payload = {
         "rule": asdict(rule),
-        "auctions": [asdict(row) for row in history],
+        "auctions": [{k: v for k, v in asdict(row).items() if v is not None} for row in history],
         "model": "fixed_elasticity",
         "parameters": params,
         "seed": seed,

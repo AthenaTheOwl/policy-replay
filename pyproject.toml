@@ -24,6 +24,8 @@ packages = ["src/policy_replay"]
 "schemas/replay_result.schema.json" = "policy_replay/_schemas/replay_result.schema.json"
 "rules/pjm-dec2025-capacity-reform.json" = "policy_replay/_example/rules/pjm-dec2025-capacity-reform.json"
 "data/history/pjm_rpm_2018_2023.csv" = "policy_replay/_example/data/history/pjm_rpm_2018_2023.csv"
+"data/history/pjm_bra_2025_26_to_2028_29.csv" = "policy_replay/_example/data/history/pjm_bra_2025_26_to_2028_29.csv"
+"reports/pjm-observed-bra/replay_result.json" = "policy_replay/_example/reports/pjm-observed-bra/replay_result.json"
 "reports/pjm-dec2025-replay/replay_result.json" = "policy_replay/_example/reports/pjm-dec2025-replay/replay_result.json"
 
 [tool.pytest.ini_options]

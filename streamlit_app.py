@@ -48,6 +48,9 @@ delta = result["outcome_delta_summary"]
 margin = delta["reserve_margin_delta_pct"]
 
 st.subheader(f"{result['rule_id']} — {report_name}")
+if result["history_snapshot_ref"].endswith("pjm_bra_2025_26_to_2028_29.csv"):
+    st.markdown("PJM reports cleared unforced capacity (UCAP) and the RPM reserve margin excluding fixed-resource regions. The illustrative stress does not enforce the auction price caps. [PJM Table 2, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)")
+    st.dataframe([{"delivery starts": r["delivery_start_year"], "auction year": r["auction_year"], "clearing price ($/MW-day)": r["baseline_price_usd_mw_day"], "cleared UCAP (MW)": r["baseline_cleared_mw"], "RPM margin (%)": r["reserve_margin_pct"]} for r in result["per_auction"]], hide_index=True)
 st.write(
     f"replay `{result['replay_id']}` · history `{result['history_snapshot_ref']}` · seed `{result['seed']}`"
 )
@@ -116,7 +119,7 @@ st.divider()
 st.subheader("replay your own rule")
 st.caption(
     "drive the actual replay engine — `policy_replay.sim.replay` — with your own rule override "
-    "and auction history. pre-filled with the committed PJM RPM fixture."
+    "and auction history. pre-filled with four reported PJM base auctions."
 )
 
 try:
@@ -151,15 +154,7 @@ try:
             help="how cleared capacity responds to a 1-pt reserve-margin change",
         )
 
-    default_csv = (
-        "auction_year,lda,clearing_price_usd_mw_day,cleared_mw,reserve_margin_pct\n"
-        "2018,RTO,140.00,154000,16.2\n"
-        "2019,RTO,110.00,151500,15.8\n"
-        "2020,RTO,50.00,148200,14.9\n"
-        "2021,RTO,140.00,150300,15.6\n"
-        "2022,RTO,34.13,144900,14.3\n"
-        "2023,RTO,28.92,143200,13.9\n"
-    )
+    default_csv = (REPO / "data/history/pjm_bra_2025_26_to_2028_29.csv").read_text(encoding="utf-8")
     history_text = st.text_area(
         "auction history (CSV) — edit prices, capacities, add rows",
         value=default_csv,
@@ -175,6 +170,7 @@ try:
                 clearing_price_usd_mw_day=float(row["clearing_price_usd_mw_day"]),
                 cleared_mw=float(row["cleared_mw"]),
                 reserve_margin_pct=float(row["reserve_margin_pct"]),
+                delivery_start_year=int(row["delivery_start_year"]) if row.get("delivery_start_year") else None,
             )
         )
     if not history:

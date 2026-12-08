@@ -40,6 +40,18 @@ ROOT = Path(__file__).resolve().parents[1]
 RULE = ROOT / "rules" / "pjm-dec2025-capacity-reform.json"
 HISTORY = ROOT / "data" / "history" / "pjm_rpm_2018_2023.csv"
 
+
+def test_compare_keeps_both_pjm_auctions_held_in_2025(tmp_path, capsys):
+    from src.policy_replay.cli import main
+
+    record = ROOT / "reports/pjm-observed-bra/replay_result.json"
+    assert main(["simulate", "--history", str(ROOT / "data/history/pjm_bra_2025_26_to_2028_29.csv"),
+                 "--out", str(tmp_path)]) == 0
+    assert main(["compare", str(record), str(tmp_path / "replay_result.json")]) == 0
+    rows = [line for line in capsys.readouterr().out.splitlines() if line.startswith("2025 ")]
+    assert len(rows) == 2
+    assert [line.split()[-1] for line in rows] == ["2026", "2027"]
+
 OTHER_HISTORY = [
     AuctionRow(2018, "RTO", 999.0, 10.0, 1.0),
     AuctionRow(2019, "RTO", 1.0, 99999.0, 40.0),

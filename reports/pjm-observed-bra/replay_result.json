@@ -1,0 +1,80 @@
+{
+  "baseline_outcomes": {
+    "mean_cleared_mw": 135671.3,
+    "mean_price_usd_mw_day": 314.382
+  },
+  "counterfactual_outcomes": {
+    "mean_cleared_mw": 133229.217,
+    "mean_price_usd_mw_day": 330.888
+  },
+  "history_snapshot_ref": "data/history/pjm_bra_2025_26_to_2028_29.csv",
+  "model": {
+    "cleared_mw_elasticity_per_margin_point": -0.012,
+    "cleared_mw_shift_pct": -1.8,
+    "elasticity_source": "translator BASELINE default; assumed, not sourced to a filing",
+    "history_rows": 4,
+    "history_sets": "each auction's baseline level; the relative shift is the same on any history",
+    "kind": "fixed_elasticity",
+    "price_elasticity_per_margin_point": 0.035,
+    "price_shift_pct": 5.25
+  },
+  "outcome_delta_summary": {
+    "mean_cleared_mw_delta": -2442.083,
+    "mean_price_delta_usd_mw_day": 16.506,
+    "reserve_margin_delta_pct": 1.5
+  },
+  "per_auction": [
+    {
+      "auction_year": 2024,
+      "baseline_cleared_mw": 135684.0,
+      "baseline_price_usd_mw_day": 269.92,
+      "cleared_mw_delta": -2442.312,
+      "counterfactual_cleared_mw": 133241.688,
+      "counterfactual_price_usd_mw_day": 284.091,
+      "delivery_start_year": 2025,
+      "lda": "RTO",
+      "price_delta_usd_mw_day": 14.171,
+      "reserve_margin_pct": 18.6
+    },
+    {
+      "auction_year": 2025,
+      "baseline_cleared_mw": 134205.3,
+      "baseline_price_usd_mw_day": 329.17,
+      "cleared_mw_delta": -2415.695,
+      "counterfactual_cleared_mw": 131789.605,
+      "counterfactual_price_usd_mw_day": 346.451,
+      "delivery_start_year": 2026,
+      "lda": "RTO",
+      "price_delta_usd_mw_day": 17.281,
+      "reserve_margin_pct": 18.9
+    },
+    {
+      "auction_year": 2025,
+      "baseline_cleared_mw": 134478.1,
+      "baseline_price_usd_mw_day": 333.44,
+      "cleared_mw_delta": -2420.606,
+      "counterfactual_cleared_mw": 132057.494,
+      "counterfactual_price_usd_mw_day": 350.946,
+      "delivery_start_year": 2027,
+      "lda": "RTO",
+      "price_delta_usd_mw_day": 17.506,
+      "reserve_margin_pct": 14.4
+    },
+    {
+      "auction_year": 2026,
+      "baseline_cleared_mw": 138317.8,
+      "baseline_price_usd_mw_day": 325.0,
+      "cleared_mw_delta": -2489.72,
+      "counterfactual_cleared_mw": 135828.08,
+      "counterfactual_price_usd_mw_day": 342.062,
+      "delivery_start_year": 2028,
+      "lda": "RTO",
+      "price_delta_usd_mw_day": 17.062,
+      "reserve_margin_pct": 14.4
+    }
+  ],
+  "replay_id": "pr-c1932b388f7d",
+  "rule_id": "pjm-dec2025-capacity-reform",
+  "seed": 20260620,
+  "trial_count": 1
+}

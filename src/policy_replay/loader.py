@@ -25,6 +25,7 @@ def load_history(path: Path) -> list[AuctionRow]:
                     clearing_price_usd_mw_day=float(row["clearing_price_usd_mw_day"]),
                     cleared_mw=float(row["cleared_mw"]),
                     reserve_margin_pct=float(row["reserve_margin_pct"]),
+                    delivery_start_year=int(row["delivery_start_year"]) if row.get("delivery_start_year") else None,
                 )
             )
     if not rows:

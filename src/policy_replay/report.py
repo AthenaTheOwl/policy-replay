@@ -49,7 +49,7 @@ def render_report(path: Path, rule: RuleSpec, result: ReplayResult) -> None:
         "| auction year | lda | reserve margin % | baseline price | counterfactual price | baseline MW | counterfactual MW |",
         "|---:|---|---:|---:|---:|---:|---:|",
         *[
-            f"| {row['auction_year']} | {row['lda']} | {row['reserve_margin_pct']:.1f} "
+            f"| {row['auction_year']}" + (f" (delivery {row['delivery_start_year']}/{row['delivery_start_year'] + 1})" if "delivery_start_year" in row else "") + f" | {row['lda']} | {row['reserve_margin_pct']:.1f} "
             f"| {row['baseline_price_usd_mw_day']:.2f} | {row['counterfactual_price_usd_mw_day']:.2f} "
             f"| {row['baseline_cleared_mw']:,.0f} | {row['counterfactual_cleared_mw']:,.0f} |"
             for row in result.per_auction
@@ -58,6 +58,12 @@ def render_report(path: Path, rule: RuleSpec, result: ReplayResult) -> None:
         "## references",
         "",
     ]
+    if result.history_snapshot_ref == "data/history/pjm_bra_2025_26_to_2028_29.csv":
+        lines.extend([
+            "PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. The RPM margin excludes Fixed Resource Requirement regions. The +1.5-point change is an illustrative stress. The price response can exceed the actual auction cap.",
+            "[PJM, July 14, 2026, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)",
+            "",
+        ])
     for ref in rule.references:
         lines.append(f"- {ref}")
     lines.extend(
@@ -65,7 +71,7 @@ def render_report(path: Path, rule: RuleSpec, result: ReplayResult) -> None:
             "",
             "## methodology",
             "",
-            "The v0.1 screen applies the rule's reserve-margin delta through fixed elasticities to each auction in the checked-in PJM RPM fixture. It does not estimate a response from the history, clear a market, or run trials. It is a deterministic counterfactual screen, not a forecast.",
+            "The v0.1 screen applies the rule's reserve-margin delta through fixed elasticities to each auction in the selected history. It does not estimate a response from the history, clear a market, or run trials. It is a deterministic counterfactual screen, not a forecast.",
         ]
     )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

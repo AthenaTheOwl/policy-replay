@@ -11,6 +11,8 @@ from .validation import load_result, validate_result, validate_result_data
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = Path(__file__).resolve().parent / "_example"
+OBSERVED_HISTORY = "data/history/pjm_bra_2025_26_to_2028_29.csv"
+OBSERVED_RESULT = "reports/pjm-observed-bra/replay_result.json"
 
 
 def sample_path(relative: str) -> Path:
@@ -40,7 +42,7 @@ def validate_all() -> None:
     results = set((Path.cwd() / "reports").glob("*/replay_result.json"))
     results.update((ROOT / "reports").glob("*/replay_result.json"))
     if not results:
-        results.add(sample_path("reports/pjm-dec2025-replay/replay_result.json"))
+        results.update(sample_path(p) for p in (OBSERVED_RESULT, "reports/pjm-dec2025-replay/replay_result.json"))
     for path in sorted(results):
         validate_result(path)
 
@@ -49,8 +51,12 @@ def latest_result() -> Path | None:
     for directory in (Path.cwd() / "reports", ROOT / "reports"):
         results = list(directory.glob("*/replay_result.json"))
         if results:
+            if directory.resolve() == (ROOT / "reports").resolve() and all(
+                p.parent.name in {"pjm-observed-bra", "pjm-dec2025-replay"} for p in results
+            ) and (ROOT / OBSERVED_RESULT).is_file():
+                return ROOT / OBSERVED_RESULT
             return max(results, key=lambda p: (p.stat().st_mtime_ns, p.as_posix()))
-    bundled = EXAMPLE / "reports/pjm-dec2025-replay/replay_result.json"
+    bundled = EXAMPLE / OBSERVED_RESULT
     return bundled if bundled.is_file() else None
 
 
@@ -59,7 +65,7 @@ def compare_auctions(before: dict, after: dict) -> list[str]:
     def index(result: dict) -> dict:
         indexed = {}
         for row in result.get("per_auction", []):
-            key = (row["auction_year"], row["lda"])
+            key = (row["auction_year"], row["lda"], row.get("delivery_start_year", 0))
             if key in indexed:
                 raise ValueError(f"duplicate auction: {key[0]} {key[1]}")
             indexed[key] = row
@@ -73,14 +79,14 @@ def compare_auctions(before: dict, after: dict) -> list[str]:
     baseline = ("baseline_price_usd_mw_day", "baseline_cleared_mw", "reserve_margin_pct")
     lines = [f"{before['replay_id']} -> {after['replay_id']}",
              "Change in modeled outcomes (second result minus first)",
-             "Year   LDA          Price (USD/MW-day)     Cleared MW"]
+             "Year   LDA          Price (USD/MW-day)     Cleared MW     Delivery start"]
     for key in sorted(left):
         a, b = left[key], right[key]
         if any(a[field] != b[field] for field in baseline):
             raise ValueError(f"baseline observations differ for {key[0]} {key[1]}")
         price = b["counterfactual_price_usd_mw_day"] - a["counterfactual_price_usd_mw_day"]
         capacity = b["counterfactual_cleared_mw"] - a["counterfactual_cleared_mw"]
-        lines.append(f"{key[0]:<6} {key[1]:<12} {price:>+16,.3f} {capacity:>+14,.3f}")
+        lines.append(f"{key[0]:<6} {key[1]:<12} {price:>+16,.3f} {capacity:>+14,.3f}     {key[2] or ''}".rstrip())
     return lines
 
 
@@ -110,7 +116,7 @@ def render_show(result: dict, rule_id: str) -> list[str]:
     out = [
         f"policy-replay - counterfactual outcome screen ({rule_id})",
         f"replay {result['replay_id']}  |  history {result['history_snapshot_ref']}  |  seed {result['seed']}",
-        "ranked by relative shift under the proposed rule (baseline -> counterfactual)",
+        "ranked by relative shift under the modeled rule (baseline -> counterfactual)",
         "",
     ]
     header = f"{'metric':<30} {'baseline':>14} {'counterfactual':>16} {'delta':>12} {'shift':>9}"
@@ -124,16 +130,22 @@ def render_show(result: dict, rule_id: str) -> list[str]:
 
     model = result.get("model")
     per_auction = result.get("per_auction") or []
+    if result["history_snapshot_ref"] == OBSERVED_HISTORY:
+        out.append("Observed PJM base auctions: cleared UCAP and RPM reserve margin (excludes FRR).")
+        out.append("The reserve-margin stress is illustrative. The response does not enforce the auction price caps.")
+        out.append("PJM, Table 2: https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8")
     if per_auction:
         out.append("")
         out.append(f"per auction ({len(per_auction)} rows from the history file):")
         sub = f"{'year':<6} {'lda':<6} {'margin %':>9} {'price':>10} {'-> cf':>10} {'cleared MW':>12} {'-> cf':>12}"
-        out.append(sub)
+        has_delivery = any("delivery_start_year" in row for row in per_auction)
+        out.append(sub + ("  delivery" if has_delivery else ""))
         for row in per_auction:
             out.append(
                 f"{row['auction_year']:<6} {row['lda']:<6} {row['reserve_margin_pct']:>9.1f} "
                 f"{row['baseline_price_usd_mw_day']:>10,.2f} {row['counterfactual_price_usd_mw_day']:>10,.2f} "
                 f"{row['baseline_cleared_mw']:>12,.0f} {row['counterfactual_cleared_mw']:>12,.0f}"
+                + (f"  {row['delivery_start_year']}/{row['delivery_start_year'] + 1}" if "delivery_start_year" in row else "")
             )
     if model:
         out.append("")

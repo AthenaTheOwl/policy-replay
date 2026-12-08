@@ -23,6 +23,7 @@ class AuctionRow:
     clearing_price_usd_mw_day: float
     cleared_mw: float
     reserve_margin_pct: float
+    delivery_start_year: int | None = None
 
 
 @dataclass(frozen=True)

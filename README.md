@@ -1,12 +1,19 @@
 # policy-replay
 
-PJM's proposed +1.5-point reserve-margin change isn't effective yet. Apply it to six cleared RPM auctions from 2018 to 2023 at an assumed price elasticity of 3.5% per margin point and the mean clearing price moves from 83.84 to 88.24 dollars per MW-day, +5.2%, while cleared capacity falls 2,676 MW. The +5.2% is 1.5 x 3.5%. It comes from the elasticity, not from the auctions, and it is the same on any history.
+PJM cleared $325/MW-day for 2028/29. Its auction secured 138,317.8 MW of unforced capacity at a 14.4% RPM reserve margin. Replaying an illustrative +1.5-point reserve-margin stress takes the price to $342.06, above that auction's $325 cap. The difference shows the limit of the fixed-elasticity calculation. [PJM auction report, Table 2](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)
+
+The observed input covers four consecutive delivery years, 2025/26 through 2028/29. Two auctions ran in 2025, so each row retains both auction year and delivery year. Use the **RPM** margin with the cleared auction capacity. The 14.7% total reserve margin for 2028/29 also includes regions on the Fixed Resource Requirement alternative. The original 2018–23 example stays available as an illustrative fixture.
+
+```bash
+python -m policy_replay show --result reports/pjm-observed-bra/replay_result.json
+python -m policy_replay simulate --history data/history/pjm_bra_2025_26_to_2028_29.csv --out reports/pjm-observed-bra
+```
 
 ## What it does
 
 A power-market rule change arrives as a proposal: a FERC order, an ISO tariff filing, a state PUC draft on data-center cost allocation. Months pass before it takes effect, and longer before anyone can say what it did.
 
-policy-replay takes a rule encoded as a small JSON file, translates it into numeric parameters, and applies them to each auction in a historical fixture. v0.1 ships one worked example: PJM's December 2025 capacity-market reserve-margin proposal against a six-row PJM RPM fixture covering 2018 to 2023. The fixture CSV does not cite a source for its rows.
+policy-replay takes a rule encoded as a small JSON file, translates it into numeric parameters, and applies them to each auction in a historical fixture. v0.1 ships one worked example: a +1.5-point reserve-margin assumption against a six-row PJM RPM fixture covering 2018 to 2023. The fixture CSV does not cite a source for its rows.
 
 The v0.1 model is a fixed elasticity. Each auction's clearing price is scaled by `1 + margin_delta x price_elasticity` and its cleared MW by `1 + margin_delta x cleared_mw_elasticity`. The defaults, 0.035 and -0.012 per margin point, live in `src/policy_replay/translator.py`; they are assumptions, not values from a cited filing, and a rule file can override them. The history sets each auction's baseline level, so the per-auction rows and the dollar and MW deltas depend on it. The percentage shift does not, the response ignores the fixture's `reserve_margin_pct` column, and nothing is estimated from the auctions, cleared through a demand curve, or sampled. `replay_result.json` records this under `model`, including where the elasticities came from. The screen is deterministic. It is a screen, not a forecast, and it says so on the last line.
 
@@ -21,10 +28,10 @@ python -m policy_replay simulate \
   --out reports/pjm-dec2025-replay
 ```
 
-Then read the committed result as a ranked, readable screen — no args, offline:
+Read that historical fixture explicitly:
 
 ```bash
-python -m policy_replay show
+python -m policy_replay show --result reports/pjm-dec2025-replay/replay_result.json
 ```
 
 ```
