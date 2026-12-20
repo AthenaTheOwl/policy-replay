@@ -132,6 +132,7 @@ try:
     sys.path.insert(0, str(REPO / "src"))
     from policy_replay.models import AuctionRow, RuleSpec
     from policy_replay.sim import replay
+    from policy_replay.screen import compare_limit
     from policy_replay.translator import BASELINE
 
     col_a, col_b = st.columns(2)
@@ -178,6 +179,10 @@ try:
     if not history:
         raise ValueError("history has no rows")
 
+    import math
+    if any(not math.isfinite(value) for auction in history for value in
+           (auction.reserve_margin_pct, auction.cleared_mw, auction.clearing_price_usd_mw_day)):
+        raise ValueError("Nonfinite observation")
     rule = RuleSpec(
         rule_id="user-rule",
         name="your rule",
@@ -226,12 +231,31 @@ try:
         },
     ]
     st.dataframe(live_rows, use_container_width=True, hide_index=True)
+    st.subheader("Which auctions cross your price limit?")
+    st.caption(
+        "Use one illustrative limit across all years. A price exactly at the limit is within it. "
+        "Each auction had its own rules. The calculation leaves stress prices uncapped."
+    )
+    limit = st.number_input("Price limit ($/MW-day)", min_value=0.0, value=325.0, step=5.0)
+    rows = compare_limit(live, limit)
+    up = sum(r["change"] == "newly over" for r in rows)
+    down = sum(r["change"] == "back within" for r in rows)
+    st.write(f"{up} newly over · {down} back within · {len(rows) - up - down} unchanged")
+    st.dataframe(rows, hide_index=True, use_container_width=True)
+    import json
+    st.download_button("Save price comparisons", json.dumps({
+        "replay_id": live.replay_id, "price_limit_usd_mw_day": limit,
+        "assumptions": rule.parameter_overrides, "rows": rows,
+    }, indent=2), file_name="price-screen.json", mime="application/json")
+    st.markdown("Bidding for 2029/30 closed December 15. [PJM scheduled results for December 22 after 4 p.m. Eastern](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/). The bundled record ends with 2028/29.")
     st.caption(
         "move the override, retune the elasticities, or edit the CSV and the counterfactual "
         "recomputes — it's the live `replay()` engine, not a lookup. the replay id is the real "
         "deterministic hash over your rule + history + seed."
     )
-except Exception as exc:  # pragma: no cover - defensive for cloud import differences
+except (ValueError, KeyError, TypeError, csv.Error) as exc:
+    st.error(f"Check the history CSV. Each row needs the original columns and finite numeric values. {exc}")
+except ImportError as exc:  # pragma: no cover - defensive for cloud import differences
     st.info(f"interactive replay needs the package importable ({exc}). the committed result above still renders.")
 
 st.caption(
