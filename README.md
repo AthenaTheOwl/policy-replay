@@ -91,7 +91,7 @@ rule, effective model parameters and seed. Moving the same inputs preserves the 
 
 ## Live demo
 
-A Streamlit page (`streamlit_app.py`) renders the same counterfactual screen interactively — three metrics, a ranked baseline-vs-counterfactual table, and the headline finding. It reads the committed `reports/*/replay_result.json` directly; no network, no secrets.
+A Streamlit page (`streamlit_app.py`) renders the same counterfactual screen interactively: three metrics, a ranked baseline-vs-counterfactual table, and the headline finding. It reads the committed `reports/*/replay_result.json` directly; no network, no secrets.
 
 Run locally:
 
@@ -109,9 +109,9 @@ branch `main`, main file `streamlit_app.py`.
 
 policy-replay sits on top of the same project graph as the energy repos and reuses their layers:
 
-- [interconnect-alpha](https://github.com/AthenaTheOwl/interconnect-alpha) — the survival model for queued projects; the math that scores whether a rule change moves the queue.
-- [grid-silicon](https://github.com/AthenaTheOwl/grid-silicon) — the historical-record floor: scored large-load projects and the queue data the replay reads against.
-- [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent) — the regulatory-text retrieval that turns a filing's prose into the parameters a rule file needs.
+- [interconnect-alpha](https://github.com/AthenaTheOwl/interconnect-alpha): the survival model for queued projects; the math that scores whether a rule change moves the queue.
+- [grid-silicon](https://github.com/AthenaTheOwl/grid-silicon): the historical-record floor: scored large-load projects and the queue data the replay reads against.
+- [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent): the regulatory-text retrieval that turns a filing's prose into the parameters a rule file needs.
 
 ## Layout
 

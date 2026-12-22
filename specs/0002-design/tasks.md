@@ -1,4 +1,4 @@
-# tasks - 0002-design
+# tasks: 0002-design
 
 - [x] Add cited rule fixture.
 - [x] Add PJM RPM history fixture.

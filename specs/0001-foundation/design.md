@@ -1,4 +1,4 @@
-# Spec 0001 — Foundation design
+# Spec 0001: Foundation design
 
 ## Shape
 
@@ -12,27 +12,27 @@ already taken effect.
 
 ### Rule loader (`src/policy_replay/rule/`)
 
-- `loader.py` — reads a YAML rule spec; validates against
+- `loader.py`: reads a YAML rule spec; validates against
   `schemas/rule.schema.json`; returns a `RuleSpec` dataclass.
-- `translator.py` — pure function `(rule_spec,
+- `translator.py`: pure function `(rule_spec,
   baseline_parameters) -> modified_parameters`. The mapping
   decisions live in `decisions/DEC-PR-001-translator-rubric.md`.
 
 ### History loaders (`src/policy_replay/history/`)
 
-- `pjm_rpm.py` — reads the PJM RPM auction-history parquet at
+- `pjm_rpm.py`: reads the PJM RPM auction-history parquet at
   `data/pjm_rpm_2018_2023.parquet`; returns clearing prices,
   cleared quantities, and offer curves per LDA per auction year.
-- `pjm_queue.py` — reads the PJM interconnection-queue history.
-- `miso.py`, `ercot.py` — stubs in v0 raising `NotImplementedError`.
+- `pjm_queue.py`: reads the PJM interconnection-queue history.
+- `miso.py`, `ercot.py`: stubs in v0 raising `NotImplementedError`.
 
 ### Replay simulator (`src/policy_replay/sim/`)
 
-- `replay.py` — given baseline parameters and modified parameters
+- `replay.py`: given baseline parameters and modified parameters
   plus the history snapshot, runs N Monte Carlo trials. Each trial
   evolves the historical state under the modified rule and records
   counterfactual outcomes.
-- `counterfactual.py` — small RPM-style clearing model plus
+- `counterfactual.py`: small RPM-style clearing model plus
   queue-progression model. The model is intentionally simple; the
   calibration gate exists precisely because the model is simple.
 
@@ -40,10 +40,10 @@ already taken effect.
 
 Reads a replay_result record, emits:
 
-- `reports/<rule_id>/report.md` — narrative + tables of baseline vs
+- `reports/<rule_id>/report.md`: narrative + tables of baseline vs
   counterfactual outcomes.
 - `reports/<rule_id>/figures/*.png`.
-- `reports/<rule_id>/replay_result.json` — sidecar.
+- `reports/<rule_id>/replay_result.json`: sidecar.
 
 ### Calibration gate (`eval/calibration_against_past_changes.py`)
 

@@ -10,40 +10,40 @@ Dec 2025 capacity-market reform).
 
 ### Files added
 
-- `pyproject.toml` — declares `policy-replay`, CLI entry
+- `pyproject.toml`: declares `policy-replay`, CLI entry
   `policy-replay = "policy_replay.cli:main"`, dev deps (pytest,
   jsonschema, pyyaml, pandas, pyarrow, numpy, click).
-- `src/policy_replay/__init__.py` — `__version__ = "0.0.1"`.
-- `src/policy_replay/cli.py` — Click app with `version` command.
-- `schemas/rule.schema.json` — per R-PR-002.
-- `schemas/history_snapshot.schema.json` — per R-PR-003.
+- `src/policy_replay/__init__.py`: `__version__ = "0.0.1"`.
+- `src/policy_replay/cli.py`: Click app with `version` command.
+- `schemas/rule.schema.json`: per R-PR-002.
+- `schemas/history_snapshot.schema.json`: per R-PR-003.
 - `src/policy_replay/rule/__init__.py`
-- `src/policy_replay/rule/loader.py` — `load_rule(path)` returns
+- `src/policy_replay/rule/loader.py`: `load_rule(path)` returns
   a validated `RuleSpec` dataclass.
 - `src/policy_replay/history/__init__.py`
-- `src/policy_replay/history/pjm_rpm.py` — reads parquet,
+- `src/policy_replay/history/pjm_rpm.py`: reads parquet,
   returns a `PjmRpmHistory` dataclass with per-LDA per-year
   clearing prices and quantities.
-- `rules/pjm-dec2025-capacity-reform.yaml` — with at least two
+- `rules/pjm-dec2025-capacity-reform.yaml`: with at least two
   primary-source references (FERC docket URL plus PJM posting URL).
-- `data/pjm_rpm_2018_2023.parquet` — small public-data fixture
+- `data/pjm_rpm_2018_2023.parquet`: small public-data fixture
   (auction-year clearing summaries only, not raw offer curves).
-- `tests/test_rule_loader.py` — schema validation tests.
-- `tests/test_pjm_rpm_loader.py` — loads the fixture, asserts
+- `tests/test_rule_loader.py`: schema validation tests.
+- `tests/test_pjm_rpm_loader.py`: loads the fixture, asserts
   per-LDA structure, asserts no NaN in clearing prices.
-- `decisions/DEC-PR-001-translator-rubric.md` — names how a rule
+- `decisions/DEC-PR-001-translator-rubric.md`: names how a rule
   spec maps to parameter overrides; placeholder for the actual
   mapping table that PR 2 fills in.
-- `decisions/DEC-PR-002-calibration-tolerance.md` — names the
+- `decisions/DEC-PR-002-calibration-tolerance.md`: names the
   numeric tolerances the calibration gate will enforce in PR 3.
 
 ### Files NOT touched
 
-- `src/policy_replay/rule/translator.py` — empty until PR 2.
-- `src/policy_replay/sim/` — empty until PR 2.
-- `src/policy_replay/report/` — empty until PR 3.
-- `eval/` — empty until PR 2.
-- `scripts/` — empty until PR 2.
+- `src/policy_replay/rule/translator.py`: empty until PR 2.
+- `src/policy_replay/sim/`: empty until PR 2.
+- `src/policy_replay/report/`: empty until PR 3.
+- `eval/`: empty until PR 2.
+- `scripts/`: empty until PR 2.
 
 ## Verification
 

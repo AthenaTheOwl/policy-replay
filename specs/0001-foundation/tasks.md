@@ -1,8 +1,8 @@
-# Spec 0001 — Foundation tasks
+# Spec 0001: Foundation tasks
 
 Ordered task list for the first 2-3 PRs after the scaffold.
 
-## PR 1 — package skeleton plus rule schema plus PJM RPM loader
+## PR 1: package skeleton plus rule schema plus PJM RPM loader
 
 - [ ] Add `pyproject.toml` declaring `policy-replay` and CLI.
 - [ ] Add `src/policy_replay/__init__.py` with `__version__`.
@@ -20,7 +20,7 @@ Ordered task list for the first 2-3 PRs after the scaffold.
 - [ ] Add `decisions/DEC-PR-001-translator-rubric.md`,
       `decisions/DEC-PR-002-calibration-tolerance.md`.
 
-## PR 2 — translator plus replay simulator
+## PR 2: translator plus replay simulator
 
 - [ ] Add `src/policy_replay/rule/translator.py`.
 - [ ] Add `schemas/replay_result.schema.json`.
@@ -33,7 +33,7 @@ Ordered task list for the first 2-3 PRs after the scaffold.
 - [ ] Add `scripts/voice_lint.py`,
       `scripts/validate_schemas.py`.
 
-## PR 3 — report renderer plus calibration gate
+## PR 3: report renderer plus calibration gate
 
 - [ ] Add `src/policy_replay/report/render.py`.
 - [ ] Run the simulator against the PJM Dec 2025 rule.
