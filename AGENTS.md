@@ -1,4 +1,4 @@
-# AGENTS.md — policy-replay
+# AGENTS.md: policy-replay
 
 Operating contract for AI agents (Claude, Codex, Cursor) working in
 this repo. Same conventions as the rest of the AthenaTheOwl

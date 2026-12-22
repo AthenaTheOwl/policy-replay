@@ -1,4 +1,4 @@
-# design - 0002-design
+# design: 0002-design
 
 ## shape
 

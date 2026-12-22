@@ -1,4 +1,4 @@
-# requirements - 0002-design
+# requirements: 0002-design
 
 ## scope
 
