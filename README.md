@@ -1,18 +1,18 @@
 # policy-replay
 
-PJM cleared $325/MW-day for 2028/29. Its auction secured 138,317.8 MW of unforced capacity at a 14.4% RPM reserve margin. Replaying an illustrative +1.5-point reserve-margin stress takes the price to $342.06, above that auction's $325 cap. The difference shows the limit of the fixed-elasticity calculation. [PJM auction report, Table 2](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)
+PJM cleared $337.83/MW-day for 2029/30, the price cap. The auction bought 131,466.2 MW of unforced capacity, 6,851.6 MW less than the year before, and the RPM reserve margin fell from 14.4% to 7.1%. Replaying an illustrative +1.5-point reserve-margin stress takes the price to $355.57, above that auction's cap. The difference shows the limit of the fixed-elasticity calculation. [PJM auction report, December 22, 2026, Table 2](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=9)
 
-The observed input covers four consecutive delivery years, 2025/26 through 2028/29. Two auctions ran in 2025, so each row retains both auction year and delivery year. Use the **RPM** margin with the cleared auction capacity. The 14.7% total reserve margin for 2028/29 also includes regions on the Fixed Resource Requirement alternative. The original 2018–23 example stays available as an illustrative fixture.
+The observed input covers five consecutive delivery years, 2025/26 through 2029/30. Two auctions ran in 2025 and two in 2026, so each row retains both auction year and delivery year. Use the **RPM** margin with the cleared auction capacity. The 8.0% total reserve margin for 2029/30 also includes regions on the Fixed Resource Requirement alternative. The original 2018–23 example stays available as an illustrative fixture.
 
-**December 20 update.** Bidding closed December 15 for 2029/30. [PJM schedules the result for December 22 after 4 p.m. Eastern](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/). Leave that row empty until PJM reports the outcome. The [backstop proposal](https://insidelines.pjm.com/pjm-files-amended-reliability-backstop-proposal/) concerns a different delivery year, 2028/29.
+**What the price cannot show.** The last two auctions cleared at their caps, $325 and $337.83. PJM says 2029/30 fell 16,313.3 MW short of its reliability requirement, against 6,831.3 MW the year before ([executive summary](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=6)). Read the margin column next to the price. The [backstop proposal](https://insidelines.pjm.com/pjm-files-amended-reliability-backstop-proposal/) concerns the earlier delivery year, 2028/29.
 
-**Try the price screen.** Run `streamlit run streamlit_app.py`. Under “replay your own rule”, leave the illustrative price limit at $325/MW-day and the stress at +1.5 points. Two historical prices are already over that line. A third moves from exactly at the limit to above it. Set the override to zero and the new crossing disappears. A common comparison line lets you ask which years change status. Each auction had its own market rules. The screen leaves the model uncapped and exports the individual comparisons.
+**Try the price screen.** Run `streamlit run streamlit_app.py`. Under “replay your own rule”, leave the illustrative price limit at $325/MW-day and the stress at +1.5 points. Three historical prices are already over that line, including 2029/30. The 2028/29 price moves from exactly at the limit to above it. Set the override to zero and the new crossing disappears. A common comparison line lets you ask which years change status. Each auction had its own market rules. The screen leaves the model uncapped and exports the individual comparisons.
 
 The bundled rule uses the historical fixture ID `pjm-dec2025-capacity-reform`. Its proposal date, target date and +1.5-point override are illustrative inputs. The auction reports supply the observations.
 
 ```bash
 python -m policy_replay show --result reports/pjm-observed-bra/replay_result.json
-python -m policy_replay simulate --history data/history/pjm_bra_2025_26_to_2028_29.csv --out reports/pjm-observed-bra
+python -m policy_replay simulate --history data/history/pjm_bra_2025_26_to_2029_30.csv --out reports/pjm-observed-bra
 ```
 
 ## What it does

@@ -49,8 +49,8 @@ delta = result["outcome_delta_summary"]
 margin = delta["reserve_margin_delta_pct"]
 
 st.subheader(EXAMPLE_LABEL if result["rule_id"] == EXAMPLE_RULE_ID else result["rule_id"])
-if result["history_snapshot_ref"].endswith("pjm_bra_2025_26_to_2028_29.csv"):
-    st.markdown(f"PJM reports cleared unforced capacity (UCAP) and the RPM reserve margin excluding fixed-resource regions. The selected {margin:+g}-point stress can produce prices above the auction cap. [PJM Table 2, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)")
+if result["history_snapshot_ref"].endswith("pjm_bra_2025_26_to_2029_30.csv"):
+    st.markdown(f"PJM reports cleared unforced capacity (UCAP) and the RPM reserve margin excluding fixed-resource regions. The selected {margin:+g}-point stress can produce prices above the auction cap. [PJM Table 2, printed p. 6](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=9)")
     st.dataframe([{"delivery starts": r["delivery_start_year"], "auction year": r["auction_year"], "clearing price ($/MW-day)": r["baseline_price_usd_mw_day"], "cleared UCAP (MW)": r["baseline_cleared_mw"], "RPM margin (%)": r["reserve_margin_pct"]} for r in result["per_auction"]], hide_index=True)
 st.write(
     f"rule `{result['rule_id']}` · report `{report_name}` · replay `{result['replay_id']}` "
@@ -121,7 +121,7 @@ st.divider()
 st.subheader("replay your own rule")
 st.caption(
     "drive the actual replay engine — `policy_replay.sim.replay` — with your own rule override "
-    "and auction history. pre-filled with four reported PJM base auctions."
+    "and auction history. pre-filled with five reported PJM base auctions."
 )
 
 try:
@@ -157,7 +157,7 @@ try:
             help="how cleared capacity responds to a 1-pt reserve-margin change",
         )
 
-    default_csv = (REPO / "data/history/pjm_bra_2025_26_to_2028_29.csv").read_text(encoding="utf-8")
+    default_csv = (REPO / "data/history/pjm_bra_2025_26_to_2029_30.csv").read_text(encoding="utf-8")
     history_text = st.text_area(
         "auction history (CSV) — edit prices, capacities, add rows",
         value=default_csv,
@@ -247,7 +247,7 @@ try:
         "replay_id": live.replay_id, "price_limit_usd_mw_day": limit,
         "assumptions": rule.parameter_overrides, "rows": rows,
     }, indent=2), file_name="price-screen.json", mime="application/json")
-    st.markdown("Bidding for 2029/30 closed December 15. [PJM scheduled results for December 22 after 4 p.m. Eastern](https://insidelines.pjm.com/pjm-capacity-auction-for-2029-2030-delivery-year-opens/). The bundled record ends with 2028/29.")
+    st.markdown("The 2029/30 auction cleared at its $337.83 cap with a 7.1% RPM reserve margin, down from 14.4% for 2028/29. [PJM reported the result on December 22](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=9).")
     st.caption(
         "move the override, retune the elasticities, or edit the CSV and the counterfactual "
         "recomputes — it's the live `replay()` engine, not a lookup. the replay id is the real "

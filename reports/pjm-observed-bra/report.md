@@ -5,8 +5,8 @@ Markets: pjm.rpm
 
 ## outcome delta
 
-- mean price delta: 16.506 USD/MW-day
-- mean cleared MW delta: -2442.083
+- mean price delta: 16.751 USD/MW-day
+- mean cleared MW delta: -2426.945
 - reserve margin delta: 1.50 percentage points
 
 ## model
@@ -26,11 +26,12 @@ The history sets each auction's baseline level, so the rows below and the dollar
 | 2025 (delivery 2026/2027) | RTO | 18.9 | 329.17 | 346.45 | 134,205 | 131,790 |
 | 2025 (delivery 2027/2028) | RTO | 14.4 | 333.44 | 350.95 | 134,478 | 132,057 |
 | 2026 (delivery 2028/2029) | RTO | 14.4 | 325.00 | 342.06 | 138,318 | 135,828 |
+| 2026 (delivery 2029/2030) | RTO | 7.1 | 337.83 | 355.57 | 131,466 | 129,100 |
 
 ## references
 
 PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. The RPM margin excludes Fixed Resource Requirement regions. This scenario applies a +1.5-point stress. Its modeled price can exceed the actual auction cap.
-[PJM, July 14, 2026, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)
+[PJM, December 22, 2026, printed p. 6](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=9)
 
 - https://www.pjm.com/committees-and-groups/committees/mic
 - https://www.ferc.gov/industries-data/electric/electric-power-markets/pjm
