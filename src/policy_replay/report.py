@@ -66,13 +66,13 @@ def render_report(path: Path, rule: RuleSpec, result: ReplayResult) -> None:
         "## references",
         "",
     ]
-    if result.history_snapshot_ref == "data/history/pjm_bra_2025_26_to_2028_29.csv":
+    if result.history_snapshot_ref == "data/history/pjm_bra_2025_26_to_2029_30.csv":
         lines.extend([
             "PJM Table 2 supplies observed clearing prices, cleared UCAP and RPM reserve margins. "
             "The RPM margin excludes Fixed Resource Requirement regions. "
             f"This scenario applies a {delta['reserve_margin_delta_pct']:+g}-point stress. "
             "Its modeled price can exceed the actual auction cap.",
-            "[PJM, July 14, 2026, printed p. 5](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8)",
+            "[PJM, December 22, 2026, printed p. 6](https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=9)",
             "",
         ])
     for ref in rule.references:

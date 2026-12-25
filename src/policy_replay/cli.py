@@ -11,7 +11,7 @@ from .validation import load_result, validate_result, validate_result_data
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = Path(__file__).resolve().parent / "_example"
-OBSERVED_HISTORY = "data/history/pjm_bra_2025_26_to_2028_29.csv"
+OBSERVED_HISTORY = "data/history/pjm_bra_2025_26_to_2029_30.csv"
 OBSERVED_RESULT = "reports/pjm-observed-bra/replay_result.json"
 
 
@@ -135,7 +135,7 @@ def render_show(result: dict, rule_id: str) -> list[str]:
         out.append("Observed PJM base auctions: cleared UCAP and RPM reserve margin (excludes FRR).")
         out.append(f"The selected reserve-margin stress is {delta['reserve_margin_delta_pct']:+g} percentage points. "
                    "The response does not enforce the auction price caps.")
-        out.append("PJM, Table 2: https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2028-2029/2028-2029-bra-results-report.pdf#page=8")
+        out.append("PJM, Table 2: https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2029-2030/2029-2030-bra-results-report.pdf#page=9")
     if per_auction:
         out.append("")
         out.append(f"per auction ({len(per_auction)} rows from the history file):")

@@ -45,7 +45,7 @@ def test_compare_keeps_both_pjm_auctions_held_in_2025(tmp_path, capsys):
     from src.policy_replay.cli import main
 
     record = ROOT / "reports/pjm-observed-bra/replay_result.json"
-    assert main(["simulate", "--history", str(ROOT / "data/history/pjm_bra_2025_26_to_2028_29.csv"),
+    assert main(["simulate", "--history", str(ROOT / "data/history/pjm_bra_2025_26_to_2029_30.csv"),
                  "--out", str(tmp_path)]) == 0
     assert main(["compare", str(record), str(tmp_path / "replay_result.json")]) == 0
     rows = [line for line in capsys.readouterr().out.splitlines() if line.startswith("2025 ")]
@@ -137,7 +137,7 @@ def test_observed_history_reports_selected_rule_and_fractional_stress(tmp_path, 
     custom["parameter_overrides"]["reserve_margin_delta_pct"] = -0.25
     rule_path = tmp_path / "lower-margin.json"
     rule_path.write_text(json.dumps(custom), encoding="utf-8")
-    observed = ROOT / "data/history/pjm_bra_2025_26_to_2028_29.csv"
+    observed = ROOT / "data/history/pjm_bra_2025_26_to_2029_30.csv"
 
     assert main(["simulate", "--rule", str(rule_path), "--history", str(observed),
                  "--out", str(tmp_path)]) == 0
@@ -150,3 +150,10 @@ def test_observed_history_reports_selected_rule_and_fractional_stress(tmp_path, 
     shown = capsys.readouterr().out
     assert "selected reserve-margin stress is -0.25 percentage points" in shown
     assert "-0.25-pt reserve-margin change" in shown
+
+
+def test_observed_history_ends_with_the_december_2026_result() -> None:
+    # PJM 2029/2030 BRA report, Table 2, printed p. 6.
+    last = load_history(ROOT / "data/history/pjm_bra_2025_26_to_2029_30.csv")[-1]
+    assert (last.auction_year, last.delivery_start_year, last.lda) == (2026, 2029, "RTO")
+    assert (last.clearing_price_usd_mw_day, last.cleared_mw, last.reserve_margin_pct) == (337.83, 131466.2, 7.1)

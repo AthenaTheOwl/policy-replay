@@ -28,10 +28,10 @@ def test_live_screen_reacts_to_stress_and_invalid_rows():
     assert not app.exception
     def changes():
         return list(app.dataframe[-1].value["change"])
-    assert changes() == ["still within", "still over", "still over", "newly over"]
+    assert changes() == ["still within", "still over", "still over", "newly over", "still over"]
     app.slider[0].set_value(0.0).run()
-    assert changes()[-1] == "still within"
+    assert changes()[-2:] == ["still within", "still over"]
     app.slider[0].set_value(-1.5).run()
-    assert changes().count("back within") == 2
+    assert changes().count("back within") == 3
     app.text_area[0].input("unrelated\n1").run()
     assert app.error and not app.exception

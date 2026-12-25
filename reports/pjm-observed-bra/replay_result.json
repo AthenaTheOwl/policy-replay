@@ -1,26 +1,26 @@
 {
   "baseline_outcomes": {
-    "mean_cleared_mw": 135671.3,
-    "mean_price_usd_mw_day": 314.382
+    "mean_cleared_mw": 134830.28,
+    "mean_price_usd_mw_day": 319.072
   },
   "counterfactual_outcomes": {
-    "mean_cleared_mw": 133229.217,
-    "mean_price_usd_mw_day": 330.888
+    "mean_cleared_mw": 132403.335,
+    "mean_price_usd_mw_day": 335.823
   },
-  "history_snapshot_ref": "data/history/pjm_bra_2025_26_to_2028_29.csv",
+  "history_snapshot_ref": "data/history/pjm_bra_2025_26_to_2029_30.csv",
   "model": {
     "cleared_mw_elasticity_per_margin_point": -0.012,
     "cleared_mw_shift_pct": -1.8,
     "elasticity_source": "translator BASELINE default; assumed, not sourced to a filing",
-    "history_rows": 4,
+    "history_rows": 5,
     "history_sets": "each auction's baseline level; the relative shift is the same on any history",
     "kind": "fixed_elasticity",
     "price_elasticity_per_margin_point": 0.035,
     "price_shift_pct": 5.25
   },
   "outcome_delta_summary": {
-    "mean_cleared_mw_delta": -2442.083,
-    "mean_price_delta_usd_mw_day": 16.506,
+    "mean_cleared_mw_delta": -2426.945,
+    "mean_price_delta_usd_mw_day": 16.751,
     "reserve_margin_delta_pct": 1.5
   },
   "per_auction": [
@@ -71,9 +71,21 @@
       "lda": "RTO",
       "price_delta_usd_mw_day": 17.062,
       "reserve_margin_pct": 14.4
+    },
+    {
+      "auction_year": 2026,
+      "baseline_cleared_mw": 131466.2,
+      "baseline_price_usd_mw_day": 337.83,
+      "cleared_mw_delta": -2366.392,
+      "counterfactual_cleared_mw": 129099.808,
+      "counterfactual_price_usd_mw_day": 355.566,
+      "delivery_start_year": 2029,
+      "lda": "RTO",
+      "price_delta_usd_mw_day": 17.736,
+      "reserve_margin_pct": 7.1
     }
   ],
-  "replay_id": "pr-c1932b388f7d",
+  "replay_id": "pr-4c3f24208d45",
   "rule_id": "pjm-dec2025-capacity-reform",
   "seed": 20260620,
   "trial_count": 1
